@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No More Drunk Texts Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 500px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #ff4d4d;
+            text-shadow: 0 0 10px rgba(255, 77, 77, 0.7);
+        }
+
+        .level-display {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .lives-display {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .heart {
+            color: #ff4d4d;
+            font-size: 1.5rem;
+            margin: 0 5px;
+        }
+
+        .game-content {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .message {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            gap: 10px;
+        }
+
+        .choice-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #4d79ff;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .choice-btn:hover {
+            background: rgba(77, 121, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .choice-btn.danger {
+            border-color: #ff4d4d;
+        }
+
+        .choice-btn.danger:hover {
+            background: rgba(255, 77, 77, 0.3);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 20px;
+            z-index: 10;
+            display: none;
+        }
+
+        .game-over h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ff4d4d;
+        }
+
+        .restart-btn {
+            background: #4d79ff;
+            border: none;
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: #3a5fcc;
+            transform: scale(1.05);
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .notification {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(77, 121, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .notification.show {
+            opacity: 1;
+        }
+
+        .notification.danger {
+            background: rgba(255, 77, 77, 0.8);
+        }
+
+        .notification.success {
+            background: rgba(77, 255, 136, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <button class="sound-toggle" id="soundToggle">🔊</button>
+        
+        <div class="game-header">
+            <h1 class="game-title">No More Drunk Texts</h1>
+            <div class="level-display">Level: <span id="currentLevel">1</span>/100</div>
+            <div class="lives-display">
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+            </div>
+        </div>
+        
+        <div class="game-content">
+            <div class="message" id="gameMessage">
+                You're at a party having fun when you see your ex with someone new. What do you do?
+            </div>
+            <div class="choices" id="gameChoices">
+                <button class="choice-btn" data-choice="1">Avoid them and enjoy the party</button>
+                <button class="choice-btn danger" data-choice="2">Drunk text your ex</button>
+                <button class="choice-btn" data-choice="3">Approach them and say hello</button>
+            </div>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2>Game Over</h2>
+            <p>You've run out of lives!</p>
+            <p>Your ex has moved on with someone else.</p>
+            <p>It's time for you to move on too.</p>
+            <button class="restart-btn" id="restartBtn">Play Again</button>
+        </div>
+        
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <script>
+        // Game state
+        let currentLevel = 1;
+        let lives = 3;
+        let soundEnabled = true;
+        
+        // DOM elements
+        const levelDisplay = document.getElementById('currentLevel');
+        const gameMessage = document.getElementById('gameMessage');
+        const gameChoices = document.getElementById('gameChoices');
+        const hearts = document.querySelectorAll('.heart');
+        const gameOverScreen = document.getElementById('gameOver');
+        const restartBtn = document.getElementById('restartBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        const notification = document.getElementById('notification');
+        
+        // Sound effects (using placeholder URLs)
+        const sounds = {
+            correct: 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA',
+            wrong: 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA',
+            gameOver: 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA',
+            levelUp: 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'
+        };
+        
+        // Game levels data - 100 unique levels
+        const gameLevels = [
+            // Level 1
+            {
+                message: "You're at a party having fun when you see your ex with someone new. What do you do?",
+                choices: [
+                    { text: "Avoid them and enjoy the party", correct: true },
+                    { text: "Drunk text your ex", correct: false },
+                    { text: "Approach them and say hello", correct: true }
+                ],
+                feedback: {
+                    correct: "Good choice! You're moving on.",
+                    wrong: "Don't text your ex while drunk! -1 life"
+                }
+            },
+            // Level 2
+            {
+                message: "Your ex just posted a photo with their new partner. You're feeling emotional. What's your next move?",
+                choices: [
+                    { text: "Like the photo and move on", correct: true },
+                    { text: "Text them asking who that person is", correct: false },
+                    { text: "Unfollow them for now", correct: true }
+                ],
+                feedback: {
+                    correct: "Smart! You're protecting your peace.",
+                    wrong: "Third party alert! Don't interfere. -1 life"
+                }
+            },
+            // Level 3
+            {
+                message: "A friend invites you to a gathering where your ex will be. How do you respond?",
+                choices: [
+                    { text: "Politely decline the invitation", correct: true },
+                    { text: "Go and try to make them jealous", correct: false },
+                    { text: "Go and be civil with everyone", correct: true }
+                ],
+                feedback: {
+                    correct: "You're handling this maturely!",
+                    wrong: "Don't play games! It's time to move on. -1 life"
+                }
+            },
+            // Level 4
+            {
+                message: "You're drunk and scrolling through old photos of you and your ex. What do you do?",
+                choices: [
+                    { text: "Put your phone away and drink water", correct: true },
+                    { text: "Text them 'I miss you'", correct: false },
+                    { text: "Call your best friend instead", correct: true }
+                ],
+                feedback: {
+                    correct: "Great self-control! You're learning.",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 5
+            {
+                message: "Your ex's friend reaches out to say your ex is asking about you. How do you react?",
+                choices: [
+                    { text: "Thank them but don't engage further", correct: true },
+                    { text: "Ask for your ex's number to text them", correct: false },
+                    { text: "Say you're doing well but don't reopen communication", correct: true }
+                ],
+                feedback: {
+                    correct: "Setting healthy boundaries! Good job.",
+                    wrong: "Don't be a third wheel in their new life! -1 life"
+                }
+            },
+            // Level 6
+            {
+                message: "You see your ex's car parked outside your favorite cafe. What do you do?",
+                choices: [
+                    { text: "Go to a different cafe", correct: true },
+                    { text: "Wait for them to come out", correct: false },
+                    { text: "Go in and hope you don't run into them", correct: true }
+                ],
+                feedback: {
+                    correct: "Avoiding potential drama is wise.",
+                    wrong: "Don't stalk your ex! Move on. -1 life"
+                }
+            },
+            // Level 7
+            {
+                message: "Your ex's birthday is coming up. What's your plan?",
+                choices: [
+                    { text: "Do nothing special", correct: true },
+                    { text: "Send them a heartfelt message", correct: false },
+                    { text: "Wish them happy birthday silently", correct: true }
+                ],
+                feedback: {
+                    correct: "Respecting boundaries is important.",
+                    wrong: "No contact means no contact! -1 life"
+                }
+            },
+            // Level 8
+            {
+                message: "A mutual friend mentions your ex is going through a tough time. How do you respond?",
+                choices: [
+                    { text: "Express sympathy but don't get involved", correct: true },
+                    { text: "Reach out to offer support", correct: false },
+                    { text: "Suggest they talk to their current partner", correct: true }
+                ],
+                feedback: {
+                    correct: "You're respecting their new relationship.",
+                    wrong: "Don't insert yourself into their life! -1 life"
+                }
+            },
+            // Level 9
+            {
+                message: "You're feeling lonely and think about texting your ex. What do you do?",
+                choices: [
+                    { text: "Call a friend instead", correct: true },
+                    { text: "Text your ex", correct: false },
+                    { text: "Journal about your feelings", correct: true }
+                ],
+                feedback: {
+                    correct: "Finding healthy outlets is great!",
+                    wrong: "Don't drunk text! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 10
+            {
+                message: "Your ex liked your recent social media post. What do you do?",
+                choices: [
+                    { text: "Ignore it", correct: true },
+                    { text: "Message them to thank them", correct: false },
+                    { text: "Like one of their posts back", correct: true }
+                ],
+                feedback: {
+                    correct: "Not engaging is the best policy.",
+                    wrong: "Don't start a conversation! Move on. -1 life"
+                }
+            },
+            // Level 11
+            {
+                message: "You're invited to a wedding where your ex will also attend. What do you do?",
+                choices: [
+                    { text: "Politely decline", correct: true },
+                    { text: "Go and bring a date to make them jealous", correct: false },
+                    { text: "Go and focus on the celebration", correct: true }
+                ],
+                feedback: {
+                    correct: "Prioritizing your comfort is smart.",
+                    wrong: "Don't play games at weddings! -1 life"
+                }
+            },
+            // Level 12
+            {
+                message: "You find a gift your ex gave you while cleaning. What do you do?",
+                choices: [
+                    { text: "Donate it", correct: true },
+                    { text: "Text them about the memory", correct: false },
+                    { text: "Keep it but put it away", correct: true }
+                ],
+                feedback: {
+                    correct: "Letting go of physical items helps.",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 13
+            {
+                message: "Your ex's sibling messages you out of the blue. How do you respond?",
+                choices: [
+                    { text: "Be polite but keep it brief", correct: true },
+                    { text: "Ask about your ex", correct: false },
+                    { text: "Don't respond", correct: true }
+                ],
+                feedback: {
+                    correct: "Setting boundaries with family too.",
+                    wrong: "Don't use family to get info! -1 life"
+                }
+            },
+            // Level 14
+            {
+                message: "You're having a bad day and think about reaching out to your ex for comfort. What's your move?",
+                choices: [
+                    { text: "Find a healthier way to cope", correct: true },
+                    { text: "Text your ex for comfort", correct: false },
+                    { text: "Call a support person instead", correct: true }
+                ],
+                feedback: {
+                    correct: "Finding healthy coping mechanisms!",
+                    wrong: "Don't rely on your ex! Move on. -1 life"
+                }
+            },
+            // Level 15
+            {
+                message: "You see your ex at the grocery store. What do you do?",
+                choices: [
+                    { text: "Acknowledge them politely and move on", correct: true },
+                    { text: "Hide in another aisle", correct: false },
+                    { text: "Approach them to catch up", correct: true }
+                ],
+                feedback: {
+                    correct: "Being civil without reopening wounds.",
+                    wrong: "Avoiding them isn't moving on! -1 life"
+                }
+            },
+            // Level 16
+            {
+                message: "A friend suggests setting you up on a date. What's your reaction?",
+                choices: [
+                    { text: "Agree to meet new people", correct: true },
+                    { text: "Say you're not ready", correct: false },
+                    { text: "Ask if they know anyone like your ex", correct: true }
+                ],
+                feedback: {
+                    correct: "Open to new possibilities!",
+                    wrong: "Don't compare new people to your ex! -1 life"
+                }
+            },
+            // Level 17
+            {
+                message: "Your ex's new partner adds you on social media. What do you do?",
+                choices: [
+                    { text: "Ignore the request", correct: true },
+                    { text: "Accept and message them", correct: false },
+                    { text: "Block them", correct: true }
+                ],
+                feedback: {
+                    correct: "Avoiding unnecessary drama.",
+                    wrong: "Don't get involved with their new partner! -1 life"
+                }
+            },
+            // Level 18
+            {
+                message: "You're at a bar and see your ex across the room. What do you do?",
+                choices: [
+                    { text: "Enjoy your night with friends", correct: true },
+                    { text: "Send them a drink", correct: false },
+                    { text: "Leave to avoid them", correct: true }
+                ],
+                feedback: {
+                    correct: "Focusing on your own fun!",
+                    wrong: "Don't make gestures! Move on. -1 life"
+                }
+            },
+            // Level 19
+            {
+                message: "You dreamt about your ex last night and woke up missing them. What do you do?",
+                choices: [
+                    { text: "Acknowledge the feeling and let it pass", correct: true },
+                    { text: "Text them about the dream", correct: false },
+                    { text: "Write about it in your journal", correct: true }
+                ],
+                feedback: {
+                    correct: "Processing emotions in a healthy way!",
+                    wrong: "Don't share dreams with your ex! -1 life"
+                }
+            },
+            // Level 20
+            {
+                message: "Your ex posts a throwback photo of you two. What do you do?",
+                choices: [
+                    { text: "Do nothing", correct: true },
+                    { text: "Comment on the photo", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not engaging is the best response.",
+                    wrong: "Don't engage with their posts! -1 life"
+                }
+            },
+            // Level 21
+            {
+                message: "A mutual friend asks if you'd be okay with your ex coming to a group event. What do you say?",
+                choices: [
+                    { text: "Politely say you'd prefer not", correct: true },
+                    { text: "Say it's fine but secretly hope they don't come", correct: false },
+                    { text: "Say you're okay with it", correct: true }
+                ],
+                feedback: {
+                    correct: "Being honest about your boundaries.",
+                    wrong: "Don't pretend to be okay! -1 life"
+                }
+            },
+            // Level 22
+            {
+                message: "You're drunk and your phone autocorrects to your ex's name. What do you do?",
+                choices: [
+                    { text: "Delete the message and call a friend", correct: true },
+                    { text: "Send it anyway", correct: false },
+                    { text: "Save it for when you're sober", correct: true }
+                ],
+                feedback: {
+                    correct: "Making smart decisions while drunk!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 23
+            {
+                message: "Your ex's new partner posts something negative about you. What do you do?",
+                choices: [
+                    { text: "Ignore it completely", correct: true },
+                    { text: "Respond defensively", correct: false },
+                    { text: "Block them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not giving them attention is best.",
+                    wrong: "Don't engage with their new partner! -1 life"
+                }
+            },
+            // Level 24
+            {
+                message: "You're feeling nostalgic and want to listen to 'your song'. What do you do?",
+                choices: [
+                    { text: "Listen to it and process your feelings", correct: true },
+                    { text: "Text your ex about the memory", correct: false },
+                    { text: "Skip it and listen to something new", correct: true }
+                ],
+                feedback: {
+                    correct: "Processing emotions in a healthy way!",
+                    wrong: "Don't share musical memories! -1 life"
+                }
+            },
+            // Level 25
+            {
+                message: "You see your ex's parents at the store. What do you do?",
+                choices: [
+                    { text: "Smile politely and continue shopping", correct: true },
+                    { text: "Approach them to ask about your ex", correct: false },
+                    { text: "Avoid them completely", correct: true }
+                ],
+                feedback: {
+                    correct: "Being civil without reopening wounds.",
+                    wrong: "Don't use family to get info! -1 life"
+                }
+            },
+            // Level 26
+            {
+                message: "A friend shows you a photo of your ex looking happy. What do you do?",
+                choices: [
+                    { text: "Acknowledge their happiness", correct: true },
+                    { text: "Ask for more details about their life", correct: false },
+                    { text: "Change the subject", correct: true }
+                ],
+                feedback: {
+                    correct: "Accepting they've moved on.",
+                    wrong: "Don't fish for information! -1 life"
+                }
+            },
+            // Level 27
+            {
+                message: "You're at a party and someone asks about your ex. What do you say?",
+                choices: [
+                    { text: "Say you've both moved on", correct: true },
+                    { text: "Share all the details of your breakup", correct: false },
+                    { text: "Politely decline to discuss it", correct: true }
+                ],
+                feedback: {
+                    correct: "Setting boundaries with others too.",
+                    wrong: "Don't rehash the breakup! Move on. -1 life"
+                }
+            },
+            // Level 28
+            {
+                message: "Your ex tags you in an old photo on social media. What do you do?",
+                choices: [
+                    { text: "Unlike the post and move on", correct: true },
+                    { text: "Comment on the memory", correct: false },
+                    { text: "Ask them to untag you", correct: true }
+                ],
+                feedback: {
+                    correct: "Setting digital boundaries.",
+                    wrong: "Don't engage with their tags! -1 life"
+                }
+            },
+            // Level 29
+            {
+                message: "You're drunk and your ex is the last person you called. What do you do?",
+                choices: [
+                    { text: "Delete their number and call a friend", correct: true },
+                    { text: "Call them again", correct: false },
+                    { text: "Text them to apologize for drunk dialing", correct: true }
+                ],
+                feedback: {
+                    correct: "Preventing future drunk calls!",
+                    wrong: "No drunk calls! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 30
+            {
+                message: "Your ex's new partner reaches out to you. What do you do?",
+                choices: [
+                    { text: "Politely decline to engage", correct: true },
+                    { text: "Ask what they want", correct: false },
+                    { text: "Block them immediately", correct: true }
+                ],
+                feedback: {
+                    correct: "Not getting involved in their drama.",
+                    wrong: "Don't talk to their new partner! -1 life"
+                }
+            },
+            // Level 31
+            {
+                message: "You're at a restaurant and get seated next to your ex. What do you do?",
+                choices: [
+                    { text: "Ask to be moved to another table", correct: true },
+                    { text: "Try to make conversation", correct: false },
+                    { text: "Ignore them completely", correct: true }
+                ],
+                feedback: {
+                    correct: "Prioritizing your comfort.",
+                    wrong: "Don't force conversation! Move on. -1 life"
+                }
+            },
+            // Level 32
+            {
+                message: "You find yourself thinking about your ex constantly. What do you do?",
+                choices: [
+                    { text: "Find ways to distract yourself", correct: true },
+                    { text: "Text them to see how they are", correct: false },
+                    { text: "Talk to a therapist about it", correct: true }
+                ],
+                feedback: {
+                    correct: "Finding healthy ways to move forward!",
+                    wrong: "Don't text them when you're missing them! -1 life"
+                }
+            },
+            // Level 33
+            {
+                message: "Your ex posts a cryptic message about missing someone. What do you do?",
+                choices: [
+                    { text: "Assume it's not about you", correct: true },
+                    { text: "Text them asking if it's about you", correct: false },
+                    { text: "Post your own cryptic message", correct: true }
+                ],
+                feedback: {
+                    correct: "Not reading into their posts.",
+                    wrong: "Don't respond to cryptic messages! -1 life"
+                }
+            },
+            // Level 34
+            {
+                message: "You're drunk and your ex is the only person you want to talk to. What do you do?",
+                choices: [
+                    { text: "Call a friend instead", correct: true },
+                    { text: "Text your ex", correct: false },
+                    { text: "Write your feelings down", correct: true }
+                ],
+                feedback: {
+                    correct: "Finding healthier outlets!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 35
+            {
+                message: "Your ex's friend tries to set you up with someone. What do you do?",
+                choices: [
+                    { text: "Thank them and consider it", correct: true },
+                    { text: "Ask if your ex put them up to it", correct: false },
+                    { text: "Politely decline", correct: true }
+                ],
+                feedback: {
+                    correct: "Being open to new connections!",
+                    wrong: "Don't involve your ex in your dating life! -1 life"
+                }
+            },
+            // Level 36
+            {
+                message: "You see your ex's new partner at your gym. What do you do?",
+                choices: [
+                    { text: "Continue your workout as normal", correct: true },
+                    { text: "Leave to avoid them", correct: false },
+                    { text: "Try to befriend them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting them affect your routine.",
+                    wrong: "Don't avoid places because of them! -1 life"
+                }
+            },
+            // Level 37
+            {
+                message: "You're having a bad day and your ex is the first person you think to call. What do you do?",
+                choices: [
+                    { text: "Call a support person instead", correct: true },
+                    { text: "Text your ex for support", correct: false },
+                    { text: "Find a healthy way to cope alone", correct: true }
+                ],
+                feedback: {
+                    correct: "Building new support systems!",
+                    wrong: "Don't rely on your ex for support! -1 life"
+                }
+            },
+            // Level 38
+            {
+                message: "Your ex posts about their new relationship being serious. What do you do?",
+                choices: [
+                    { text: "Accept it and move on", correct: true },
+                    { text: "Text them congratulations", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Accepting their new reality.",
+                    wrong: "Don't comment on their relationship! -1 life"
+                }
+            },
+            // Level 39
+            {
+                message: "You're drunk and your ex is the last person you texted. What do you do?",
+                choices: [
+                    { text: "Delete the message and block their number", correct: true },
+                    { text: "Send another message", correct: false },
+                    { text: "Wait for their response", correct: true }
+                ],
+                feedback: {
+                    correct: "Preventing future drunk texts!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 40
+            {
+                message: "Your ex's new partner posts something negative about exes. What do you do?",
+                choices: [
+                    { text: "Ignore it completely", correct: true },
+                    { text: "Defend yourself in the comments", correct: false },
+                    { text: "Block them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not giving them attention.",
+                    wrong: "Don't engage with their posts! -1 life"
+                }
+            },
+            // Level 41
+            {
+                message: "You're at a concert and see your ex in the crowd. What do you do?",
+                choices: [
+                    { text: "Enjoy the show and ignore them", correct: true },
+                    { text: "Try to get their attention", correct: false },
+                    { text: "Move to a different spot", correct: true }
+                ],
+                feedback: {
+                    correct: "Focusing on your own experience!",
+                    wrong: "Don't try to get their attention! -1 life"
+                }
+            },
+            // Level 42
+            {
+                message: "Your ex's friend asks if you'd ever get back together. What do you say?",
+                choices: [
+                    { text: "Say that's in the past", correct: true },
+                    { text: "Ask if your ex feels the same", correct: false },
+                    { text: "Say you don't know", correct: true }
+                ],
+                feedback: {
+                    correct: "Being clear about moving on.",
+                    wrong: "Don't send mixed messages! -1 life"
+                }
+            },
+            // Level 43
+            {
+                message: "You're drunk and your ex's name comes up in conversation. What do you do?",
+                choices: [
+                    { text: "Change the subject", correct: true },
+                    { text: "Rant about your ex", correct: false },
+                    { text: "Excuse yourself from the conversation", correct: true }
+                ],
+                feedback: {
+                    correct: "Avoiding drunk conversations about your ex!",
+                    wrong: "No drunk rants! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 44
+            {
+                message: "Your ex posts a photo at a place you used to go together. What do you do?",
+                choices: [
+                    { text: "Do nothing", correct: true },
+                    { text: "Comment on the memory", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't comment on their posts! -1 life"
+                }
+            },
+            // Level 45
+            {
+                message: "You're at a party and someone introduces you to your ex's new partner. What do you do?",
+                choices: [
+                    { text: "Be polite and move on", correct: true },
+                    { text: "Make an excuse to leave", correct: false },
+                    { text: "Try to befriend them", correct: true }
+                ],
+                feedback: {
+                    correct: "Being mature in awkward situations.",
+                    wrong: "Don't avoid meeting their new partner! -1 life"
+                }
+            },
+            // Level 46
+            {
+                message: "You're feeling lonely and think about reaching out to your ex. What do you do?",
+                choices: [
+                    { text: "Call a friend instead", correct: true },
+                    { text: "Text your ex", correct: false },
+                    { text: "Find a healthy distraction", correct: true }
+                ],
+                feedback: {
+                    correct: "Finding healthy ways to cope!",
+                    wrong: "Don't text your ex when lonely! -1 life"
+                }
+            },
+            // Level 47
+            {
+                message: "Your ex's new partner posts about their anniversary. What do you do?",
+                choices: [
+                    { text: "Scroll past it", correct: true },
+                    { text: "Like the post", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't engage with their anniversary! -1 life"
+                }
+            },
+            // Level 48
+            {
+                message: "You're drunk and your ex is the only person you want to see. What do you do?",
+                choices: [
+                    { text: "Go home and sleep it off", correct: true },
+                    { text: "Text them to meet up", correct: false },
+                    { text: "Call a friend to hang out", correct: true }
+                ],
+                feedback: {
+                    correct: "Making safe decisions while drunk!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 49
+            {
+                message: "Your ex's friend tries to get information about your dating life. What do you do?",
+                choices: [
+                    { text: "Politely decline to share", correct: true },
+                    { text: "Ask about your ex's life in return", correct: false },
+                    { text: "Lie about your dating life", correct: true }
+                ],
+                feedback: {
+                    correct: "Setting boundaries with friends too.",
+                    wrong: "Don't share info with their friends! -1 life"
+                }
+            },
+            // Level 50
+            {
+                message: "You're at a restaurant and see your ex on a date. What do you do?",
+                choices: [
+                    { text: "Enjoy your own meal", correct: true },
+                    { text: "Leave immediately", correct: false },
+                    { text: "Try to make eye contact", correct: true }
+                ],
+                feedback: {
+                    correct: "Focusing on your own experience!",
+                    wrong: "Don't make a scene! Move on. -1 life"
+                }
+            },
+            // Level 51
+            {
+                message: "Your ex posts a cryptic message about regret. What do you do?",
+                choices: [
+                    { text: "Assume it's not about you", correct: true },
+                    { text: "Text them asking if they're okay", correct: false },
+                    { text: "Post your own cryptic message", correct: true }
+                ],
+                feedback: {
+                    correct: "Not reading into their posts.",
+                    wrong: "Don't respond to cryptic messages! -1 life"
+                }
+            },
+            // Level 52
+            {
+                message: "You're drunk and your ex's name is saved in your phone as 'Do Not Text'. What do you do?",
+                choices: [
+                    { text: "Respect your own boundary", correct: true },
+                    { text: "Text them anyway", correct: false },
+                    { text: "Delete their number", correct: true }
+                ],
+                feedback: {
+                    correct: "Respecting your own boundaries!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 53
+            {
+                message: "Your ex's new partner posts about meeting their family. What do you do?",
+                choices: [
+                    { text: "Scroll past it", correct: true },
+                    { text: "Like the post", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't engage with their posts! -1 life"
+                }
+            },
+            // Level 54
+            {
+                message: "You're at a party and your ex is there with their new partner. What do you do?",
+                choices: [
+                    { text: "Enjoy the party with your friends", correct: true },
+                    { text: "Leave early", correct: false },
+                    { text: "Try to make them jealous", correct: true }
+                ],
+                feedback: {
+                    correct: "Focusing on your own fun!",
+                    wrong: "Don't play games at parties! -1 life"
+                }
+            },
+            // Level 55
+            {
+                message: "You're feeling nostalgic and want to visit a place you went with your ex. What do you do?",
+                choices: [
+                    { text: "Find a new place to explore", correct: true },
+                    { text: "Go and text them about the memory", correct: false },
+                    { text: "Go alone and create new memories", correct: true }
+                ],
+                feedback: {
+                    correct: "Creating new experiences!",
+                    wrong: "Don't revisit places with your ex in mind! -1 life"
+                }
+            },
+            // Level 56
+            {
+                message: "Your ex's friend asks if you're dating anyone. What do you say?",
+                choices: [
+                    { text: "Say that's personal", correct: true },
+                    { text: "Ask about your ex's relationship", correct: false },
+                    { text: "Lie about your dating life", correct: true }
+                ],
+                feedback: {
+                    correct: "Setting boundaries with friends.",
+                    wrong: "Don't share info with their friends! -1 life"
+                }
+            },
+            // Level 57
+            {
+                message: "You're drunk and your ex is the last person you want to see. What do you do?",
+                choices: [
+                    { text: "Go home and sleep", correct: true },
+                    { text: "Text them to meet up", correct: false },
+                    { text: "Call a friend to hang out", correct: true }
+                ],
+                feedback: {
+                    correct: "Making safe decisions while drunk!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 58
+            {
+                message: "Your ex posts a photo with someone who looks like you. What do you do?",
+                choices: [
+                    { text: "Do nothing", correct: true },
+                    { text: "Text them asking about the person", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't read into their posts! -1 life"
+                }
+            },
+            // Level 59
+            {
+                message: "You're at a coffee shop and see your ex's new partner. What do you do?",
+                choices: [
+                    { text: "Get your coffee and leave", correct: true },
+                    { text: "Try to make conversation", correct: false },
+                    { text: "Leave immediately", correct: true }
+                ],
+                feedback: {
+                    correct: "Not making a big deal out of it.",
+                    wrong: "Don't approach their new partner! -1 life"
+                }
+            },
+            // Level 60
+            {
+                message: "You're feeling down and think about texting your ex for comfort. What do you do?",
+                choices: [
+                    { text: "Find a healthier way to cope", correct: true },
+                    { text: "Text your ex", correct: false },
+                    { text: "Call a support person", correct: true }
+                ],
+                feedback: {
+                    correct: "Finding healthy coping mechanisms!",
+                    wrong: "Don't rely on your ex for comfort! -1 life"
+                }
+            },
+            // Level 61
+            {
+                message: "Your ex posts about moving to a new city. What do you do?",
+                choices: [
+                    { text: "Wish them well silently", correct: true },
+                    { text: "Text them congratulations", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Accepting their new chapter.",
+                    wrong: "Don't comment on their life changes! -1 life"
+                }
+            },
+            // Level 62
+            {
+                message: "You're drunk and your ex's name comes up in a song. What do you do?",
+                choices: [
+                    { text: "Change the song", correct: true },
+                    { text: "Text them about the memory", correct: false },
+                    { text: "Listen to it and process your feelings", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting triggers affect you!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 63
+            {
+                message: "Your ex's new partner posts about their future plans. What do you do?",
+                choices: [
+                    { text: "Scroll past it", correct: true },
+                    { text: "Like the post", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't engage with their posts! -1 life"
+                }
+            },
+            // Level 64
+            {
+                message: "You're at a wedding and see your ex with their family. What do you do?",
+                choices: [
+                    { text: "Enjoy the wedding", correct: true },
+                    { text: "Avoid them all night", correct: false },
+                    { text: "Be polite if you interact", correct: true }
+                ],
+                feedback: {
+                    correct: "Focusing on the celebration!",
+                    wrong: "Don't avoid events because of your ex! -1 life"
+                }
+            },
+            // Level 65
+            {
+                message: "You're feeling nostalgic and want to look at old photos. What do you do?",
+                choices: [
+                    { text: "Look at them and process your feelings", correct: true },
+                    { text: "Text your ex about the memory", correct: false },
+                    { text: "Put them away for now", correct: true }
+                ],
+                feedback: {
+                    correct: "Processing emotions in a healthy way!",
+                    wrong: "Don't share memories with your ex! -1 life"
+                }
+            },
+            // Level 66
+            {
+                message: "Your ex's friend asks if you're over them. What do you say?",
+                choices: [
+                    { text: "Say that's personal", correct: true },
+                    { text: "Ask about your ex's feelings", correct: false },
+                    { text: "Say you're in a good place", correct: true }
+                ],
+                feedback: {
+                    correct: "Setting boundaries with friends.",
+                    wrong: "Don't share personal info with their friends! -1 life"
+                }
+            },
+            // Level 67
+            {
+                message: "You're drunk and your ex is the only person you want to kiss. What do you do?",
+                choices: [
+                    { text: "Go home and sleep it off", correct: true },
+                    { text: "Text them to meet up", correct: false },
+                    { text: "Find someone else to kiss", correct: true }
+                ],
+                feedback: {
+                    correct: "Making safe decisions while drunk!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 68
+            {
+                message: "Your ex posts a photo with a new pet. What do you do?",
+                choices: [
+                    { text: "Do nothing", correct: true },
+                    { text: "Comment on how cute it is", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't comment on their posts! -1 life"
+                }
+            },
+            // Level 69
+            {
+                message: "You're at a bar and see your ex's new partner alone. What do you do?",
+                choices: [
+                    { text: "Get your drink and leave", correct: true },
+                    { text: "Try to make conversation", correct: false },
+                    { text: "Leave immediately", correct: true }
+                ],
+                feedback: {
+                    correct: "Not making a big deal out of it.",
+                    wrong: "Don't approach their new partner! -1 life"
+                }
+            },
+            // Level 70
+            {
+                message: "You're feeling lonely and think about your ex. What do you do?",
+                choices: [
+                    { text: "Find a healthy distraction", correct: true },
+                    { text: "Text your ex", correct: false },
+                    { text: "Call a friend", correct: true }
+                ],
+                feedback: {
+                    correct: "Finding healthy ways to cope!",
+                    wrong: "Don't text your ex when lonely! -1 life"
+                }
+            },
+            // Level 71
+            {
+                message: "Your ex posts about achieving a goal. What do you do?",
+                choices: [
+                    { text: "Wish them well silently", correct: true },
+                    { text: "Text them congratulations", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Accepting their success.",
+                    wrong: "Don't comment on their achievements! -1 life"
+                }
+            },
+            // Level 72
+            {
+                message: "You're drunk and your ex's favorite song comes on. What do you do?",
+                choices: [
+                    { text: "Change the song", correct: true },
+                    { text: "Text them about the memory", correct: false },
+                    { text: "Listen to it and process your feelings", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting triggers affect you!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 73
+            {
+                message: "Your ex's new partner posts about their hobbies. What do you do?",
+                choices: [
+                    { text: "Scroll past it", correct: true },
+                    { text: "Like the post", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't engage with their posts! -1 life"
+                }
+            },
+            // Level 74
+            {
+                message: "You're at a family event and see your ex's family. What do you do?",
+                choices: [
+                    { text: "Be polite if you interact", correct: true },
+                    { text: "Avoid them all night", correct: false },
+                    { text: "Leave early", correct: true }
+                ],
+                feedback: {
+                    correct: "Being mature in awkward situations.",
+                    wrong: "Don't avoid events because of your ex! -1 life"
+                }
+            },
+            // Level 75
+            {
+                message: "You're feeling nostalgic and want to visit a place you went with your ex. What do you do?",
+                choices: [
+                    { text: "Find a new place to explore", correct: true },
+                    { text: "Go and text them about the memory", correct: false },
+                    { text: "Go alone and create new memories", correct: true }
+                ],
+                feedback: {
+                    correct: "Creating new experiences!",
+                    wrong: "Don't revisit places with your ex in mind! -1 life"
+                }
+            },
+            // Level 76
+            {
+                message: "Your ex's friend asks if you're happy. What do you say?",
+                choices: [
+                    { text: "Say that's personal", correct: true },
+                    { text: "Ask about your ex's happiness", correct: false },
+                    { text: "Say you're working on it", correct: true }
+                ],
+                feedback: {
+                    correct: "Setting boundaries with friends.",
+                    wrong: "Don't share personal info with their friends! -1 life"
+                }
+            },
+            // Level 77
+            {
+                message: "You're drunk and your ex is the only person you want to be with. What do you do?",
+                choices: [
+                    { text: "Go home and sleep it off", correct: true },
+                    { text: "Text them to meet up", correct: false },
+                    { text: "Call a friend to hang out", correct: true }
+                ],
+                feedback: {
+                    correct: "Making safe decisions while drunk!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 78
+            {
+                message: "Your ex posts a photo with their friends. What do you do?",
+                choices: [
+                    { text: "Do nothing", correct: true },
+                    { text: "Comment on the photo", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't comment on their posts! -1 life"
+                }
+            },
+            // Level 79
+            {
+                message: "You're at a park and see your ex's new partner. What do you do?",
+                choices: [
+                    { text: "Continue your walk", correct: true },
+                    { text: "Try to make conversation", correct: false },
+                    { text: "Leave immediately", correct: true }
+                ],
+                feedback: {
+                    correct: "Not making a big deal out of it.",
+                    wrong: "Don't approach their new partner! -1 life"
+                }
+            },
+            // Level 80
+            {
+                message: "You're feeling down and think about your ex. What do you do?",
+                choices: [
+                    { text: "Find a healthy distraction", correct: true },
+                    { text: "Text your ex", correct: false },
+                    { text: "Call a friend", correct: true }
+                ],
+                feedback: {
+                    correct: "Finding healthy ways to cope!",
+                    wrong: "Don't text your ex when down! -1 life"
+                }
+            },
+            // Level 81
+            {
+                message: "Your ex posts about a new job. What do you do?",
+                choices: [
+                    { text: "Wish them well silently", correct: true },
+                    { text: "Text them congratulations", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Accepting their success.",
+                    wrong: "Don't comment on their achievements! -1 life"
+                }
+            },
+            // Level 82
+            {
+                message: "You're drunk and your ex's favorite movie comes on. What do you do?",
+                choices: [
+                    { text: "Change the channel", correct: true },
+                    { text: "Text them about the memory", correct: false },
+                    { text: "Watch it and process your feelings", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting triggers affect you!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 83
+            {
+                message: "Your ex's new partner posts about their day. What do you do?",
+                choices: [
+                    { text: "Scroll past it", correct: true },
+                    { text: "Like the post", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't engage with their posts! -1 life"
+                }
+            },
+            // Level 84
+            {
+                message: "You're at a community event and see your ex. What do you do?",
+                choices: [
+                    { text: "Enjoy the event", correct: true },
+                    { text: "Avoid them all night", correct: false },
+                    { text: "Be polite if you interact", correct: true }
+                ],
+                feedback: {
+                    correct: "Focusing on the event!",
+                    wrong: "Don't avoid events because of your ex! -1 life"
+                }
+            },
+            // Level 85
+            {
+                message: "You're feeling nostalgic and want to listen to music from when you were together. What do you do?",
+                choices: [
+                    { text: "Listen to it and process your feelings", correct: true },
+                    { text: "Text your ex about the memory", correct: false },
+                    { text: "Find new music to enjoy", correct: true }
+                ],
+                feedback: {
+                    correct: "Processing emotions in a healthy way!",
+                    wrong: "Don't share musical memories with your ex! -1 life"
+                }
+            },
+            // Level 86
+            {
+                message: "Your ex's friend asks if you're dating anyone new. What do you say?",
+                choices: [
+                    { text: "Say that's personal", correct: true },
+                    { text: "Ask about your ex's relationship", correct: false },
+                    { text: "Say you're focusing on yourself", correct: true }
+                ],
+                feedback: {
+                    correct: "Setting boundaries with friends.",
+                    wrong: "Don't share info with their friends! -1 life"
+                }
+            },
+            // Level 87
+            {
+                message: "You're drunk and your ex is the only person you want to talk to. What do you do?",
+                choices: [
+                    { text: "Call a friend instead", correct: true },
+                    { text: "Text your ex", correct: false },
+                    { text: "Write your feelings down", correct: true }
+                ],
+                feedback: {
+                    correct: "Finding healthier outlets!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 88
+            {
+                message: "Your ex posts a photo with their pet. What do you do?",
+                choices: [
+                    { text: "Do nothing", correct: true },
+                    { text: "Comment on how cute it is", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't comment on their posts! -1 life"
+                }
+            },
+            // Level 89
+            {
+                message: "You're at a store and see your ex's new partner. What do you do?",
+                choices: [
+                    { text: "Continue shopping", correct: true },
+                    { text: "Try to make conversation", correct: false },
+                    { text: "Leave immediately", correct: true }
+                ],
+                feedback: {
+                    correct: "Not making a big deal out of it.",
+                    wrong: "Don't approach their new partner! -1 life"
+                }
+            },
+            // Level 90
+            {
+                message: "You're feeling lonely and think about your ex. What do you do?",
+                choices: [
+                    { text: "Find a healthy distraction", correct: true },
+                    { text: "Text your ex", correct: false },
+                    { text: "Call a friend", correct: true }
+                ],
+                feedback: {
+                    correct: "Finding healthy ways to cope!",
+                    wrong: "Don't text your ex when lonely! -1 life"
+                }
+            },
+            // Level 91
+            {
+                message: "Your ex posts about a new hobby. What do you do?",
+                choices: [
+                    { text: "Wish them well silently", correct: true },
+                    { text: "Text them about it", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Accepting their new interests.",
+                    wrong: "Don't comment on their hobbies! -1 life"
+                }
+            },
+            // Level 92
+            {
+                message: "You're drunk and your ex's favorite food is mentioned. What do you do?",
+                choices: [
+                    { text: "Order something else", correct: true },
+                    { text: "Text them about the memory", correct: false },
+                    { text: "Eat it and process your feelings", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting triggers affect you!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 93
+            {
+                message: "Your ex's new partner posts about their weekend. What do you do?",
+                choices: [
+                    { text: "Scroll past it", correct: true },
+                    { text: "Like the post", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't engage with their posts! -1 life"
+                }
+            },
+            // Level 94
+            {
+                message: "You're at a party and see your ex. What do you do?",
+                choices: [
+                    { text: "Enjoy the party with friends", correct: true },
+                    { text: "Leave early", correct: false },
+                    { text: "Try to make them jealous", correct: true }
+                ],
+                feedback: {
+                    correct: "Focusing on your own fun!",
+                    wrong: "Don't play games at parties! -1 life"
+                }
+            },
+            // Level 95
+            {
+                message: "You're feeling nostalgic and want to look at old messages. What do you do?",
+                choices: [
+                    { text: "Look at them and process your feelings", correct: true },
+                    { text: "Text your ex about the memory", correct: false },
+                    { text: "Put them away for now", correct: true }
+                ],
+                feedback: {
+                    correct: "Processing emotions in a healthy way!",
+                    wrong: "Don't share message memories with your ex! -1 life"
+                }
+            },
+            // Level 96
+            {
+                message: "Your ex's friend asks if you're over the breakup. What do you say?",
+                choices: [
+                    { text: "Say that's personal", correct: true },
+                    { text: "Ask about your ex's feelings", correct: false },
+                    { text: "Say you're in a good place", correct: true }
+                ],
+                feedback: {
+                    correct: "Setting boundaries with friends.",
+                    wrong: "Don't share personal info with their friends! -1 life"
+                }
+            },
+            // Level 97
+            {
+                message: "You're drunk and your ex is the only person you want to see. What do you do?",
+                choices: [
+                    { text: "Go home and sleep it off", correct: true },
+                    { text: "Text them to meet up", correct: false },
+                    { text: "Call a friend to hang out", correct: true }
+                ],
+                feedback: {
+                    correct: "Making safe decisions while drunk!",
+                    wrong: "No drunk texts! Your ex has moved on. -1 life"
+                }
+            },
+            // Level 98
+            {
+                message: "Your ex posts a photo with their family. What do you do?",
+                choices: [
+                    { text: "Do nothing", correct: true },
+                    { text: "Comment on the photo", correct: false },
+                    { text: "Unfollow them", correct: true }
+                ],
+                feedback: {
+                    correct: "Not letting it affect you.",
+                    wrong: "Don't comment on their posts! -1 life"
+                }
+            },
+            // Level 99
+            {
+                message: "You're at a restaurant and see your ex's new partner. What do you do?",
+                choices: [
+                    { text: "Enjoy your meal", correct: true },
+                    { text: "Try to make conversation", correct: false },
+                    { text: "Leave immediately", correct: true }
+                ],
+                feedback: {
+                    correct: "Not making a big deal out of it.",
+                    wrong: "Don't approach their new partner! -1 life"
+                }
+            },
+            // Level 100
+            {
+                message: "You've completed 99 levels of moving on. What's your final choice?",
+                choices: [
+                    { text: "Continue moving forward with your life", correct: true },
+                    { text: "Text your ex one last time", correct: false },
+                    { text: "Celebrate your growth", correct: true }
+                ],
+                feedback: {
+                    correct: "Congratulations! You've truly moved on!",
+                    wrong: "After all this progress? Don't do it! -1 life"
+                }
+            }
+        ];
+        
+        // Initialize game
+        function initGame() {
+            currentLevel = 1;
+            lives = 3;
+            updateLivesDisplay();
+            loadLevel(currentLevel);
+            gameOverScreen.style.display = 'none';
+        }
+        
+        // Update lives display
+        function updateLivesDisplay() {
+            hearts.forEach((heart, index) => {
+                if (index < lives) {
+                    heart.style.opacity = '1';
+                } else {
+                    heart.style.opacity = '0.2';
+                }
+            });
+        }
+        
+        // Load level
+        function loadLevel(level) {
+            if (level > gameLevels.length) {
+                // Player completed all levels
+                showNotification("Congratulations! You've completed all levels and moved on!", 'success');
+                setTimeout(() => {
+                    if (confirm("Congratulations! You've mastered the art of moving on. Play again?")) {
+                        initGame();
+                    }
+                }, 2000);
+                return;
+            }
+            
+            const levelData = gameLevels[level - 1];
+            levelDisplay.textContent = level;
+            gameMessage.textContent = levelData.message;
+            
+            // Clear previous choices
+            gameChoices.innerHTML = '';
+            
+            // Add new choices
+            levelData.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                if (!choice.correct) {
+                    button.classList.add('danger');
+                }
+                button.textContent = choice.text;
+                button.dataset.choice = index;
+                button.addEventListener('click', () => handleChoice(choice.correct, levelData.feedback));
+                gameChoices.appendChild(button);
+            });
+        }
+        
+        // Handle player choice
+        function handleChoice(isCorrect, feedback) {
+            if (isCorrect) {
+                // Correct choice
+                showNotification(feedback.correct, 'success');
+                playSound('correct');
+                speak(feedback.correct);
+                
+                // Move to next level after delay
+                setTimeout(() => {
+                    currentLevel++;
+                    playSound('levelUp');
+                    loadLevel(currentLevel);
+                }, 1500);
+            } else {
+                // Wrong choice
+                showNotification(feedback.wrong, 'danger');
+                playSound('wrong');
+                speak(feedback.wrong);
+                
+                // Lose a life
+                lives--;
+                updateLivesDisplay();
+                
+                if (lives <= 0) {
+                    // Game over
+                    setTimeout(() => {
+                        gameOver();
+                    }, 1500);
+                } else {
+                    // Try same level again
+                    setTimeout(() => {
+                        loadLevel(currentLevel);
+                    }, 1500);
+                }
+            }
+        }
+        
+        // Game over
+        function gameOver() {
+            playSound('gameOver');
+            gameOverScreen.style.display = 'flex';
+            speak("Game over. Your ex has moved on with someone else. It's time for you to move on too.");
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = 'notification show';
+            if (type === 'danger') {
+                notification.classList.add('danger');
+            } else if (type === 'success') {
+                notification.classList.add('success');
+            }
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Play sound
+        function playSound(soundName) {
+            if (!soundEnabled) return;
+            
+            // In a real implementation, you would play actual sound files
+            // For this example, we'll just log to console
+            console.log(`Playing sound: ${soundName}`);
+            
+            // Create audio element with placeholder
+            const audio = new Audio(sounds[soundName]);
+            audio.play().catch(e => console.log("Audio play failed:", e));
+        }
+        
+        // Text-to-speech
+        function speak(text) {
+            if (!soundEnabled) return;
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Event listeners
+        restartBtn.addEventListener('click', initGame);
+        
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+        
+        // Initialize game on load
+        initGame();
+    </script>
+</body>
+</html>
